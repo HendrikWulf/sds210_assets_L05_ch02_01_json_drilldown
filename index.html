@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Drill-Down Visualizer</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+        .container {
+            width: 100%;
+            max-width: 850px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        h3 {
+            margin-top: 0;
+            color: #1e293b;
+            font-size: 1.2rem;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+            text-align: center;
+        }
+        .goal-box {
+            background: #e0f2fe;
+            border-left: 4px solid #0284c7;
+            padding: 10px 15px;
+            border-radius: 4px;
+            color: #0369a1;
+            font-size: 0.95rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .panels {
+            display: flex;
+            gap: 20px;
+        }
+        .panel {
+            flex: 1;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .panel-title {
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #475569;
+            margin-bottom: 5px;
+            text-align: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 5px;
+        }
+        .json-viewer {
+            font-family: monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+        .json-key {
+            color: #38bdf8;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 3px;
+            transition: all 0.2s;
+        }
+        .json-key:hover { background: rgba(56, 189, 248, 0.2); }
+        .json-val { color: #fcd34d; }
+        .json-num { color: #a78bfa; cursor: pointer; padding: 2px 4px; border-radius: 3px; transition: all 0.2s;}
+        .json-num:hover { background: rgba(167, 139, 250, 0.2); }
+        .interactive.active { background: #3b82f6 !important; color: white !important; }
+        .interactive.error { background: #ef4444 !important; color: white !important; animation: shake 0.4s; }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            50% { transform: translateX(4px); }
+            75% { transform: translateX(-4px); }
+        }
+
+        .terminal {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 1rem;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+        .terminal-code {
+            word-break: break-all;
+            line-height: 1.5;
+        }
+        .terminal-error {
+            color: #f87171;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+        .success-state { color: #34d399; font-weight: bold; }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.9rem;
+            background-color: #e2e8f0;
+            color: #475569;
+        }
+        button:hover { background-color: #cbd5e1; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h3>JSON Drill-Down Visualizer</h3>
+    
+    <div class="goal-box">
+        <span>Goal: Extract the longitude value (2.29) into Python.</span>
+        <button onclick="resetApp()">Reset Drill-Down</button>
+    </div>
+
+    <div class="panels">
+        <div class="panel">
+            <div class="panel-title">Raw JSON API Response</div>
+            <div class="json-viewer">
+{<br>
+&nbsp;&nbsp;<span class="json-key" onclick="triggerClick('type', 0)">"type"</span>: <span class="json-val">"Feature"</span>,<br>
+&nbsp;&nbsp;<span class="json-key interactive" id="key-1" onclick="triggerClick('properties', 1)">"properties"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key" onclick="triggerClick('name', 0)">"name"</span>: <span class="json-val">"Eiffel Tower"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key interactive" id="key-2" onclick="triggerClick('location', 2)">"location"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key" onclick="triggerClick('city', 0)">"city"</span>: <span class="json-val">"Paris"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key interactive" id="key-3" onclick="triggerClick('coordinates', 3)">"coordinates"</span>: [<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-num interactive" id="key-4" onclick="triggerClick('0', 4)">2.29</span>, <span class="json-num" onclick="triggerClick('1', 0)">48.85</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;}<br>
+}
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">Python Code Builder</div>
+            <div class="terminal" id="terminal">
+                <div class="terminal-code" id="pyCode">longitude_val = data</div>
+                <div class="terminal-error" id="termError"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentStep = 1;
+    let currentCode = 'longitude_val = data';
+
+    function triggerClick(keyName, stepExpected) {
+        const errorBox = document.getElementById('termError');
+        errorBox.textContent = "";
+
+        if (stepExpected === 0) {
+            showError(`KeyError: '${keyName}' is a dead end for our goal.`);
+            return;
+        }
+
+        const clickedElement = document.getElementById(`key-${stepExpected}`);
+
+        if (stepExpected === currentStep) {
+            // Success step
+            clickedElement.classList.add('active');
+            if (stepExpected === 4) {
+                currentCode += `[0]`;
+            } else {
+                currentCode += `["${keyName}"]`;
+            }
+            
+            document.getElementById('pyCode').textContent = currentCode;
+            currentStep++;
+
+            if (currentStep > 4) {
+                successState();
+            }
+        } else if (stepExpected > currentStep) {
+            // Skipped a step
+            clickedElement.classList.add('error');
+            setTimeout(() => clickedElement.classList.remove('error'), 500);
+            showError(`TypeError: You must unpack the parent layer before accessing '${keyName}'.`);
+        } else {
+            // Already clicked
+            showError(`You already unpacked '${keyName}'.`);
+        }
+    }
+
+    function showError(msg) {
+        const errorBox = document.getElementById('termError');
+        errorBox.textContent = msg;
+    }
+
+    function successState() {
+        const term = document.getElementById('terminal');
+        const code = document.getElementById('pyCode');
+        const err = document.getElementById('termError');
+        
+        code.classList.add('success-state');
+        err.className = 'success-state';
+        err.style.marginTop = '15px';
+        err.textContent = "✓ Success! You successfully navigated the hierarchy.";
+        term.style.border = "2px solid #34d399";
+    }
+
+    function resetApp() {
+        currentStep = 1;
+        currentCode = 'longitude_val = data';
+        document.getElementById('pyCode').textContent = currentCode;
+        document.getElementById('pyCode').classList.remove('success-state');
+        
+        const err = document.getElementById('termError');
+        err.textContent = "";
+        err.className = 'terminal-error';
+        err.style.marginTop = '10px';
+        
+        document.getElementById('terminal').style.border = "none";
+
+        document.querySelectorAll('.interactive').forEach(el => {
+            el.classList.remove('active', 'error');
+        });
+    }
+</script>
+
+</body>
+</html>
